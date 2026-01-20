@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow — Менеджер Завдань</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 11l3 3L22 4"/>
+                    <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+                </svg>
+                <h1>TaskFlow</h1>
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-number" id="totalTasks">0</span>
+                    <span class="stat-label">Усього</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="completedTasks">0</span>
+                    <span class="stat-label">Виконано</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="pendingTasks">0</span>
+                    <span class="stat-label">В роботі</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Add Task Form -->
+            <section class="add-task-section">
+                <form id="taskForm" class="task-form">
+                    <div class="form-row">
+                        <div class="input-group input-group-main">
+                            <input 
+                                type="text" 
+                                id="taskInput" 
+                                placeholder="Що потрібно зробити?" 
+                                autocomplete="off"
+                                required
+                            >
+                        </div>
+                        <div class="input-group input-group-category">
+                            <select id="categorySelect">
+                                <option value="personal">🏠 Особисте</option>
+                                <option value="work">💼 Робота</option>
+                                <option value="study">📚 Навчання</option>
+                                <option value="health">💪 Здоров'я</option>
+                                <option value="shopping">🛒 Покупки</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-add">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <line x1="12" y1="5" x2="12" y2="19"/>
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                            </svg>
+                            <span>Додати</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Filters -->
+            <section class="filters-section">
+                <div class="filter-tabs">
+                    <button class="filter-tab active" data-filter="all">Усі</button>
+                    <button class="filter-tab" data-filter="pending">В роботі</button>
+                    <button class="filter-tab" data-filter="completed">Виконані</button>
+                </div>
+                <div class="category-filters">
+                    <button class="category-btn active" data-category="all">Всі категорії</button>
+                    <button class="category-btn" data-category="personal">🏠</button>
+                    <button class="category-btn" data-category="work">💼</button>
+                    <button class="category-btn" data-category="study">📚</button>
+                    <button class="category-btn" data-category="health">💪</button>
+                    <button class="category-btn" data-category="shopping">🛒</button>
+                </div>
+            </section>
+
+            <!-- Tasks List -->
+            <section class="tasks-section">
+                <ul id="tasksList" class="tasks-list">
+                    <!-- Tasks will be rendered here -->
+                </ul>
+                <div id="emptyState" class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                        <path d="M9 12l2 2 4-4"/>
+                    </svg>
+                    <p>Список завдань порожній</p>
+                    <span>Додайте своє перше завдання!</span>
+                </div>
+            </section>
+
+            <!-- Clear All Button -->
+            <section class="actions-section" id="actionsSection">
+                <button id="clearCompleted" class="btn-clear">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3,6 5,6 21,6"/>
+                        <path d="M19,6v14a2,2,0,0,1-2,2H7a2,2,0,0,1-2-2V6M8,6V4a2,2,0,0,1,2-2h4a2,2,0,0,1,2,2V6"/>
+                    </svg>
+                    Очистити виконані
+                </button>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>TaskFlow © 2026 — Зберігається автоматично в браузері</p>
+        </footer>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Редагувати завдання</h2>
+                <button class="modal-close" id="modalClose">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="editForm" class="edit-form">
+                <input type="hidden" id="editTaskId">
+                <div class="form-group">
+                    <label for="editTaskText">Текст завдання</label>
+                    <input type="text" id="editTaskText" required>
+                </div>
+                <div class="form-group">
+                    <label for="editTaskCategory">Категорія</label>
+                    <select id="editTaskCategory">
+                        <option value="personal">🏠 Особисте</option>
+                        <option value="work">💼 Робота</option>
+                        <option value="study">📚 Навчання</option>
+                        <option value="health">💪 Здоров'я</option>
+                        <option value="shopping">🛒 Покупки</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" id="btnCancel">Скасувати</button>
+                    <button type="submit" class="btn-save">Зберегти</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
